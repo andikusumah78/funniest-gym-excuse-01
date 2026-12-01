@@ -8,6 +8,10 @@ import os
 
 LINE = "I was going to the gym, but my yoga mat filed a request for a blanket instead of a workout \u2014 it has seen more naps than downward dogs, and I respect its seniority."
 
+# The gate allows 1-200 characters; keep the limit in one place so the
+# writer and the validator can never disagree about it.
+MAX_CHARS = 200
+
 
 def entry_output_path():
     """Return the entry output path, honouring MAKEFUN_OUTPUT_DIR."""
@@ -21,8 +25,12 @@ def validate_line(line):
         raise TypeError("entry line must be a string")
     if not line.strip():
         raise ValueError("entry line must not be blank")
-    if len(line) > 200:
-        raise ValueError("entry line must be at most 200 characters")
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry line must be a single line")
+    if len(line) > MAX_CHARS:
+        raise ValueError(
+            "entry line must be at most %d characters" % MAX_CHARS
+        )
     return line
 
 
